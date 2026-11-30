@@ -83,7 +83,7 @@ export const RegisterPage: React.FC = () => {
         <h3 className="text-lg font-bold text-slate-900">Account Created!</h3>
         <p className="text-sm text-slate-600 leading-relaxed max-w-sm mx-auto">
           Your account has been registered for <span className="font-semibold text-slate-900">{email}</span>.
-          If your Supabase project requires email confirmation, please check your inbox to verify your email.
+          If email confirmation is required, please check your inbox to verify your account before signing in.
         </p>
         <div className="pt-2">
           <Button onClick={() => navigate('/login')} className="w-full">

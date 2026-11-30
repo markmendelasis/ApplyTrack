@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Plus, Briefcase, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -44,7 +44,7 @@ export const ApplicationsPage: React.FC = () => {
   const [isDeleting, setIsDeleting] = useState(false);
   const [statusUpdatingId, setStatusUpdatingId] = useState<string | null>(null);
 
-  const loadApplications = useCallback(async (showSpinner = false) => {
+  const reloadApplications = async (showSpinner = false) => {
     if (!user) return;
     if (showSpinner) {
       setLoading(true);
@@ -56,13 +56,39 @@ export const ApplicationsPage: React.FC = () => {
       console.error('Error fetching applications:', err);
       toast.error(err?.message || 'Failed to load applications.');
     } finally {
-      setLoading(false);
+      if (showSpinner) {
+        setLoading(false);
+      }
     }
-  }, [user, filters]);
+  };
 
   useEffect(() => {
-    loadApplications();
-  }, [loadApplications]);
+    let isCancelled = false;
+    if (!user) return;
+
+    applicationService
+      .getApplications(user.id, filters)
+      .then((data) => {
+        if (!isCancelled) {
+          setApplications(data);
+        }
+      })
+      .catch((err: any) => {
+        if (!isCancelled) {
+          console.error('Error fetching applications:', err);
+          toast.error(err?.message || 'Failed to load applications.');
+        }
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user, filters]);
 
   const handleCloseModal = () => {
     setIsModalExplicitlyOpen(false);
@@ -74,10 +100,12 @@ export const ApplicationsPage: React.FC = () => {
   };
 
   const handleFilterChange = (updated: Partial<ApplicationFiltersState>) => {
+    setLoading(true);
     setFilters((prev) => ({ ...prev, ...updated }));
   };
 
   const handleResetFilters = () => {
+    setLoading(true);
     setFilters(initialFilters);
   };
 
@@ -94,7 +122,7 @@ export const ApplicationsPage: React.FC = () => {
         toast.success(`Application for ${dto.company_name} added!`);
       }
       handleCloseModal();
-      await loadApplications();
+      await reloadApplications();
     } catch (err: any) {
       console.error('Form submission error:', err);
       toast.error(err?.message || 'Failed to save application.');
@@ -127,7 +155,7 @@ export const ApplicationsPage: React.FC = () => {
       await applicationService.deleteApplication(deletingApplication.id);
       toast.success(`Deleted application for ${deletingApplication.company_name}`);
       setDeletingApplication(null);
-      await loadApplications();
+      await reloadApplications();
     } catch (err: any) {
       toast.error(err?.message || 'Failed to delete application.');
     } finally {
@@ -152,7 +180,7 @@ export const ApplicationsPage: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => loadApplications(true)}
+            onClick={() => reloadApplications(true)}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
             Refresh

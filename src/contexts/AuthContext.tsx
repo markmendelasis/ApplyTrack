@@ -1,18 +1,7 @@
-import React, { createContext, useEffect, useState, useMemo, useCallback } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import type { User, Session, AuthError } from '@supabase/supabase-js';
 import { supabase, isSupabaseConfigured } from '../services/supabaseClient';
-
-export interface AuthContextType {
-  user: User | null;
-  session: Session | null;
-  loading: boolean;
-  isConfigured: boolean;
-  signUp: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: AuthError | null }>;
-  signOut: () => Promise<void>;
-}
-
-export const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext } from './authContextDef';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const isConfigured = isSupabaseConfigured();
@@ -66,7 +55,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         error: {
           name: 'ConfigurationError',
-          message: 'Supabase credentials are not configured in your .env file.',
+          message: 'Authentication service is currently unavailable. Please try again later.',
         } as AuthError,
       };
     }
@@ -82,7 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return {
         error: {
           name: 'ConfigurationError',
-          message: 'Supabase credentials are not configured in your .env file.',
+          message: 'Authentication service is currently unavailable. Please try again later.',
         } as AuthError,
       };
     }

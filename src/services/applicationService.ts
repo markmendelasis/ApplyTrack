@@ -21,7 +21,7 @@ export const applicationService = {
     filters?: Partial<ApplicationFiltersState>
   ): Promise<Application[]> {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase is not configured. Please add your credentials to the .env file.');
+      throw new Error('Service unavailable. Please check your connection and try again.');
     }
 
     let query = supabase
@@ -122,7 +122,7 @@ export const applicationService = {
    */
   async searchByCompany(userId: string, companyQuery: string): Promise<Application[]> {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase is not configured. Please add your credentials to the .env file.');
+      throw new Error('Service unavailable. Please check your connection and try again.');
     }
 
     const trimmed = companyQuery.trim();
@@ -169,7 +169,7 @@ export const applicationService = {
    */
   async createApplication(userId: string, dto: CreateApplicationDTO): Promise<Application> {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase is not configured. Please add your credentials to the .env file.');
+      throw new Error('Service unavailable. Please check your connection and try again.');
     }
 
     const payload = {
@@ -203,7 +203,7 @@ export const applicationService = {
    */
   async updateApplication(id: string, dto: UpdateApplicationDTO): Promise<Application> {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase is not configured. Please add your credentials to the .env file.');
+      throw new Error('Service unavailable. Please check your connection and try again.');
     }
 
     const payload: Record<string, any> = {};
@@ -234,7 +234,7 @@ export const applicationService = {
    */
   async deleteApplication(id: string): Promise<void> {
     if (!isSupabaseConfigured()) {
-      throw new Error('Supabase is not configured. Please add your credentials to the .env file.');
+      throw new Error('Service unavailable. Please check your connection and try again.');
     }
 
     const { error } = await supabase

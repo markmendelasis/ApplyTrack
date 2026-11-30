@@ -1,12 +1,8 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
 import { Briefcase } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth';
-import { ConfigWarningBanner } from '../components/common/ConfigWarningBanner';
 
 export const AuthLayout: React.FC = () => {
-  const { isConfigured } = useAuth();
-
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 selection:bg-brand-500 selection:text-white">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
@@ -25,14 +21,12 @@ export const AuthLayout: React.FC = () => {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        {!isConfigured && <ConfigWarningBanner />}
-
         <div className="bg-white py-8 px-6 sm:px-10 shadow-sm border border-slate-200/80 rounded-2xl">
           <Outlet />
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
-          Secured with Supabase Authentication & PostgreSQL Row Level Security
+          Secure authentication &amp; encrypted personal data
         </p>
       </div>
     </div>

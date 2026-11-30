@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Briefcase,
@@ -31,12 +31,40 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const fetchDashboardData = useCallback(async (isRefresh = false) => {
+  useEffect(() => {
+    let isCancelled = false;
     if (!user) return;
-    if (isRefresh) {
-      setRefreshing(true);
-    }
 
+    Promise.all([
+      applicationService.getDashboardStats(user.id),
+      applicationService.getRecentApplications(user.id, 5),
+    ])
+      .then(([fetchedStats, fetchedRecent]) => {
+        if (!isCancelled) {
+          setStats(fetchedStats);
+          setRecentApplications(fetchedRecent);
+        }
+      })
+      .catch((err: any) => {
+        if (!isCancelled) {
+          console.error('Error loading dashboard:', err);
+          toast.error(err?.message || 'Failed to load dashboard data.');
+        }
+      })
+      .finally(() => {
+        if (!isCancelled) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user]);
+
+  const handleRefresh = async () => {
+    if (!user) return;
+    setRefreshing(true);
     try {
       const [fetchedStats, fetchedRecent] = await Promise.all([
         applicationService.getDashboardStats(user.id),
@@ -48,14 +76,9 @@ export const DashboardPage: React.FC = () => {
       console.error('Error loading dashboard:', err);
       toast.error(err?.message || 'Failed to refresh dashboard data.');
     } finally {
-      setLoading(false);
       setRefreshing(false);
     }
-  }, [user]);
-
-  useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+  };
 
   const handleAddNew = () => {
     navigate('/applications?new=true');
@@ -78,7 +101,7 @@ export const DashboardPage: React.FC = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => fetchDashboardData(true)}
+            onClick={handleRefresh}
             isLoading={refreshing}
             leftIcon={<RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
             title="Refresh metrics"

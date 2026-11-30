@@ -1,5 +1,7 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, Plus } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth';
 import { Button } from '../common/Button';
 
 interface HeaderProps {
@@ -13,6 +15,8 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenNewApplication,
   title,
 }) => {
+  const { user } = useAuth();
+
   return (
     <header className="h-16 bg-white border-b border-slate-200/90 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-10">
       <div className="flex items-center gap-3">
@@ -40,6 +44,21 @@ export const Header: React.FC<HeaderProps> = ({
           >
             Add Application
           </Button>
+        )}
+
+        {user && (
+          <Link
+            to="/settings"
+            className="flex items-center gap-2 p-1 sm:px-2.5 sm:py-1 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-200"
+            title="Account Settings"
+          >
+            <div className="w-7 h-7 rounded-full bg-brand-50 text-brand-700 border border-brand-200 font-bold flex items-center justify-center text-xs">
+              {user.email?.charAt(0).toUpperCase() || 'U'}
+            </div>
+            <span className="hidden sm:inline max-w-[160px] truncate">
+              {user.email}
+            </span>
+          </Link>
         )}
       </div>
     </header>
